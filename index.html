@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Support Engineering</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #161a22;
+    --border: #1f2430;
+    --accent: #00e5a0;
+    --accent2: #3d8bff;
+    --accent3: #ff6b6b;
+    --accent4: #f7c94b;
+    --text: #e8ecf4;
+    --muted: #6b7591;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 56px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    margin-top: 48px;
+  }
+
+  .section-number {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Use-case cards */
+  .use-case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .use-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+    cursor: default;
+  }
+
+  .use-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .use-card-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .use-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .use-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-green { background: rgba(0,229,160,0.1); color: var(--accent); border: 1px solid rgba(0,229,160,0.2); }
+  .tag-blue { background: rgba(61,139,255,0.1); color: var(--accent2); border: 1px solid rgba(61,139,255,0.2); }
+  .tag-red { background: rgba(255,107,107,0.1); color: var(--accent3); border: 1px solid rgba(255,107,107,0.2); }
+  .tag-yellow { background: rgba(247,201,75,0.1); color: var(--accent4); border: 1px solid rgba(247,201,75,0.2); }
+
+  /* Prompt cards */
+  .prompt-section {
+    margin-top: 12px;
+  }
+
+  .prompt-category {
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .cat-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .prompt-card.blue { border-left-color: var(--accent2); }
+  .prompt-card.red { border-left-color: var(--accent3); }
+  .prompt-card.yellow { border-left-color: var(--accent4); }
+
+  .prompt-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .prompt-card.blue .prompt-label { color: var(--accent2); }
+  .prompt-card.red .prompt-label { color: var(--accent3); }
+  .prompt-card.yellow .prompt-label { color: var(--accent4); }
+
+  .prompt-text {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #c8d0e8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-text .bracket {
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  .prompt-card.blue .prompt-text .bracket { color: var(--accent2); }
+  .prompt-card.red .prompt-text .bracket { color: var(--accent3); }
+  .prompt-card.yellow .prompt-text .bracket { color: var(--accent4); }
+
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .copy-btn:hover {
+    background: rgba(0,229,160,0.15);
+    color: var(--accent);
+  }
+
+  .copy-btn.copied {
+    color: var(--accent);
+    background: rgba(0,229,160,0.15);
+  }
+
+  /* Tips section */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .tip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .tip-number {
+    font-family: var(--mono);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--border);
+    margin-bottom: 8px;
+  }
+
+  .tip-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .tip-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 40px 0;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .use-card:nth-child(1) { animation-delay: 0.05s; }
+  .use-card:nth-child(2) { animation-delay: 0.1s; }
+  .use-card:nth-child(3) { animation-delay: 0.15s; }
+  .use-card:nth-child(4) { animation-delay: 0.2s; }
+  .use-card:nth-child(5) { animation-delay: 0.25s; }
+  .use-card:nth-child(6) { animation-delay: 0.3s; }
+
+  .prompt-category:nth-child(1) { animation-delay: 0.1s; }
+  .prompt-category:nth-child(2) { animation-delay: 0.15s; }
+  .prompt-category:nth-child(3) { animation-delay: 0.2s; }
+  .prompt-category:nth-child(4) { animation-delay: 0.25s; }
+
+  .tip-card:nth-child(1) { animation-delay: 0.05s; }
+  .tip-card:nth-child(2) { animation-delay: 0.1s; }
+  .tip-card:nth-child(3) { animation-delay: 0.15s; }
+  .tip-card:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="eyebrow">Support Engineering × AI</div>
+    <h1>Work Smarter,<br>Resolve <span>Faster.</span></h1>
+    <p class="subtitle">A practical guide to integrating AI into your support workflow — from ticket triage to customer communication.</p>
+  </div>
+
+  <!-- Use Cases -->
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <span class="section-title">Where AI Fits In Your Workflow</span>
+  </div>
+
+  <div class="use-case-grid">
+    <div class="use-card">
+      <div class="use-card-icon">🔍</div>
+      <h3>Ticket Triage & Summarization</h3>
+      <p>Drop a long customer thread into AI to get an instant summary, root cause hypothesis, and suggested priority level.</p>
+      <span class="tag tag-green">High Impact</span>
+    </div>
+    <div class="use-card">
+      <div class="use-card-icon">✉️</div>
+      <h3>Customer Email Drafting</h3>
+      <p>Generate polished, empathetic responses to common support scenarios — then personalize before sending.</p>
+      <span class="tag tag-green">Daily Use</span>
+    </div>
+    <div class="use-card">
+      <div class="use-card-icon">🐛</div>
+      <h3>Bug & Error Diagnosis</h3>
+      <p>Paste an error log or stack trace and ask AI to explain what's failing and suggest next debugging steps.</p>
+      <span class="tag tag-blue">Technical</span>
+    </div>
+    <div class="use-card">
+      <div class="use-card-icon">📖</div>
+      <h3>Runbook & KB Drafting</h3>
+      <p>Turn a resolved ticket into a reusable knowledge base article or internal runbook in seconds.</p>
+      <span class="tag tag-yellow">Knowledge Mgmt</span>
+    </div>
+    <div class="use-card">
+      <div class="use-card-icon">🧪</div>
+      <h3>API & Payload Debugging</h3>
+      <p>Validate API request/response payloads, identify missing fields, and spot schema mismatches instantly.</p>
+      <span class="tag tag-blue">Technical</span>
+    </div>
+    <div class="use-card">
+      <div class="use-card-icon">📊</div>
+      <h3>Ticket Pattern Analysis</h3>
+      <p>Paste a batch of recent tickets and ask AI to identify recurring themes, common root causes, and systemic gaps.</p>
+      <span class="tag tag-red">Strategic</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Prompts -->
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <span class="section-title">Example Prompts to Use Right Now</span>
+  </div>
+
+  <div class="prompt-section">
+
+    <div class="prompt-category">
+      <div class="cat-label">📨 Customer Communication</div>
+
+      <div class="prompt-card">
+        <div class="prompt-label">Respond to a frustrated customer</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">You are a support engineer at a B2B SaaS company. A customer sent this message:
+
+<span class="bracket">[PASTE EMAIL HERE]</span>
+
+Write a professional, empathetic reply that:
+- Acknowledges their frustration without being defensive
+- Clearly explains the root cause if known
+- States the next action and a realistic timeline
+- Closes warmly and offers a follow-up touchpoint
+
+Tone: calm, confident, human. Avoid jargon. Keep it under 200 words.</div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-label">Follow-up after incident resolution</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Write a follow-up email to a customer after resolving their support ticket.
+
+Issue resolved: <span class="bracket">[BRIEF DESCRIPTION]</span>
+Root cause: <span class="bracket">[WHAT CAUSED IT]</span>
+Fix applied: <span class="bracket">[WHAT WAS DONE]</span>
+Prevention: <span class="bracket">[STEPS TO AVOID RECURRENCE]</span>
+
+The email should confirm resolution, summarize what happened in plain language, reassure them it won't happen again, and invite any questions.</div>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="cat-label">🐛 Technical Debugging</div>
+
+      <div class="prompt-card blue">
+        <div class="prompt-label">Diagnose an error log</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Here is an error log from a customer:
+
+<span class="bracket">[PASTE LOG OR STACK TRACE]</span>
+
+Please:
+1. Explain in plain English what is failing and why
+2. Identify the most likely root cause
+3. List 3 specific debugging steps I should take
+4. Flag anything that looks like a known issue or common misconfiguration</div>
+      </div>
+
+      <div class="prompt-card blue">
+        <div class="prompt-label">Validate an API request payload</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">A customer is getting a 400 error from our API. Here is their request payload:
+
+<span class="bracket">[PASTE PAYLOAD]</span>
+
+Expected schema / docs: <span class="bracket">[PASTE RELEVANT DOCS OR SCHEMA]</span>
+
+Identify:
+- Any missing required fields
+- Type mismatches or incorrect formats
+- Any fields that look malformed
+- What the corrected payload should look like</div>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="cat-label">🔍 Ticket Triage</div>
+
+      <div class="prompt-card red">
+        <div class="prompt-label">Summarize a complex ticket thread</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Summarize the following customer support thread for a support engineer picking it up cold:
+
+<span class="bracket">[PASTE TICKET THREAD]</span>
+
+Output:
+- 2-sentence summary of the issue
+- Current status (open / pending customer / pending engineering)
+- Root cause hypothesis (if any)
+- What's been tried so far
+- Recommended next step</div>
+      </div>
+
+      <div class="prompt-card red">
+        <div class="prompt-label">Find patterns across multiple tickets</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Here are summaries of 10 recent support tickets:
+
+<span class="bracket">[PASTE TICKET SUMMARIES]</span>
+
+Analyze and tell me:
+1. What are the top 3 recurring issue categories?
+2. Are there any common root causes across multiple tickets?
+3. Which issues suggest a product bug vs. user confusion vs. docs gap?
+4. What's one internal process change that could reduce these tickets?</div>
+      </div>
+    </div>
+
+    <div class="prompt-category">
+      <div class="cat-label">📖 Knowledge Base & Documentation</div>
+
+      <div class="prompt-card yellow">
+        <div class="prompt-label">Convert a resolved ticket into a KB article</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Turn this resolved support ticket into a knowledge base article for our help center:
+
+Issue: <span class="bracket">[DESCRIBE THE PROBLEM]</span>
+Root cause: <span class="bracket">[WHAT CAUSED IT]</span>
+Resolution steps: <span class="bracket">[HOW IT WAS FIXED]</span>
+Audience: customers who are non-technical but somewhat product-savvy
+
+Format: Title, Problem Description, Steps to Resolve, When to Contact Support. Use numbered steps, plain language, no jargon.</div>
+      </div>
+
+      <div class="prompt-card yellow">
+        <div class="prompt-label">Write an internal runbook</div>
+        <button class="copy-btn" onclick="copyPrompt(this)">copy</button>
+        <div class="prompt-text">Write an internal support runbook for the following scenario:
+
+Scenario: <span class="bracket">[DESCRIBE THE ISSUE TYPE]</span>
+Systems involved: <span class="bracket">[PRODUCT / API / INTEGRATIONS]</span>
+Typical root causes: <span class="bracket">[LIST KNOWN CAUSES]</span>
+
+Include: Overview, Pre-checks, Step-by-step triage steps, Escalation criteria, and a Resolved checklist. Audience: L1/L2 support engineers.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Pro Tips -->
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <span class="section-title">Pro Tips for Getting Better Outputs</span>
+  </div>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-number">01</div>
+      <h4>Give AI a role</h4>
+      <p>Start prompts with "You are a support engineer at a B2B SaaS company..." — context anchors the tone and vocabulary.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-number">02</div>
+      <h4>Specify the output format</h4>
+      <p>Tell AI exactly what you want: bullet list, numbered steps, email under 150 words, JSON — specificity kills vagueness.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-number">03</div>
+      <h4>Use it to think out loud</h4>
+      <p>Stuck on a bug? Describe what you know and ask "what am I missing?" — AI is a strong rubber duck.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-number">04</div>
+      <h4>Always personalize drafts</h4>
+      <p>AI drafts are a starting point. Add the customer's name, specific context, and your own voice before hitting send.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function copyPrompt(btn) {
+    const card = btn.closest('.prompt-card');
+    const text = card.querySelector('.prompt-text').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
